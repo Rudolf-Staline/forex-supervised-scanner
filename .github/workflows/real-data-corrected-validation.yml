@@ -67,7 +67,7 @@ jobs:
             apps/forex-scanner/data/real/${{ matrix.code }}_H1.csv
             apps/forex-scanner/data/real/${{ matrix.code }}_M15.csv
             apps/forex-scanner/data/real/${{ matrix.code }}_M5.csv
-          key: dukascopy-bidask-${{ matrix.code }}-${{ env.FROM_DATE }}-${{ env.TO_DATE }}-v1
+          key: dukascopy-bidask-${{ matrix.code }}-${{ env.FROM_DATE }}-${{ env.TO_DATE }}-v2
 
       - name: Fetch real Dukascopy bars
         if: steps.cache-bars.outputs.cache-hit != 'true'
@@ -100,27 +100,10 @@ jobs:
       - name: Validate fetched bars
         env:
           CODE: ${{ matrix.code }}
+        working-directory: apps/forex-scanner
         run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          import pandas as pd
-
-          code = os.environ["CODE"]
-          root = Path("apps/forex-scanner/data/real")
-          required = [root / f"{code}_{tf}.csv" for tf in ("H1", "M15", "M5")]
-          for path in required:
-              if not path.is_file() or path.stat().st_size == 0:
-                  raise SystemExit(f"missing or empty real-data file: {path}")
-              frame = pd.read_csv(path)
-              expected = {"timestamp", "open", "high", "low", "close", "volume", "spread"}
-              missing = expected - set(frame.columns.str.lower())
-              if missing:
-                  raise SystemExit(f"{path}: missing columns {sorted(missing)}")
-              if len(frame) < 220:
-                  raise SystemExit(f"{path}: only {len(frame)} rows")
-              print(f"validated {path.name}: rows={len(frame)} bytes={path.stat().st_size}")
-          PY
+          python -m app.data.real_bar_audit --code "${CODE}" \
+            --from-date "${FROM_DATE}" --to-date "${TO_DATE}"
 
       - name: Pack symbol bars
         env:
@@ -260,7 +243,8 @@ jobs:
           import json
           import os
           from pathlib import Path
-          import pandas as pd
+          from app.core.types import Timeframe
+          from app.data.real_bar_audit import audit_file, MIN_MONTH_RATIO, MAX_GAP
 
           data_root = Path("data/real")
           report_root = Path("reports/real-corrected")
@@ -276,14 +260,9 @@ jobs:
           for path in sorted(data_root.glob("*.csv")):
               if path.stat().st_size == 0:
                   continue
-              frame = pd.read_csv(path, usecols=["timestamp"])
-              coverage.append({
-                  "file": path.name,
-                  "rows": len(frame),
-                  "first_timestamp": str(frame["timestamp"].iloc[0]),
-                  "last_timestamp": str(frame["timestamp"].iloc[-1]),
-                  "sha256": sha256(path),
-              })
+              tf = Timeframe(path.stem.split("_")[-1])
+              entry = audit_file(path, tf, os.environ["FROM_DATE"], os.environ["TO_DATE"])
+              coverage.append({**entry, "sha256": sha256(path)})
 
           outputs = []
           for path in sorted(report_root.rglob("*")):
@@ -302,8 +281,9 @@ jobs:
               "github_run_id": os.environ["RUN_ID"],
               "github_run_attempt": os.environ["RUN_ATTEMPT"],
               "universe": ["EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF", "AUD/USD", "USD/CAD"],
-              "from_date": "2016-01-01",
-              "to_date": "2024-01-01",
+              "from_date": os.environ["FROM_DATE"],
+              "to_date": os.environ["TO_DATE"],
+              "bar_checks": {"min_month_ratio": MIN_MONTH_RATIO, "max_gap": str(MAX_GAP)},
               "walk_forward": {
                   "in_sample_days": 45,
                   "out_of_sample_days": 21,

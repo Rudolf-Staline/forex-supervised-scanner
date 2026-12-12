@@ -141,3 +141,30 @@ the deduplication, and the bootstrap confidence-interval method are fixed. The
 bootstrap RNG already uses a fixed seed (`np.random.default_rng(_BOOTSTRAP_SEED)`);
 the synthetic provider seeds per `(symbol, timeframe)`. **No figure of the run
 changes** — parallelisation changes only scheduling.
+
+## Audit the raw Dukascopy exports before walk-forward
+
+Run this from the scanner directory for each symbol, using the dates of the
+experiment. The end date is exclusive in UTC.
+
+```bash
+python -m app.data.real_bar_audit --code EURUSD --from-date 2016-01-01 --to-date 2024-01-01
+```
+
+The corrected workflow checks fresh and cached H1, M15 and M5 files before
+packing. It records the checks alongside file hashes in the final manifest.
+For the bundled EURUSD sample only, use 2019-01-01 as the start date.
+
+The audit requires the acquisition script's CSV schema and at least 220 bars.
+It rejects off-grid, duplicate, unordered and out-of-range timestamps, malformed
+candles, non-finite numbers, negative volume and negative or entirely zero
+spreads. Individual zero spreads are counted. HistData without spreads is
+outside this bid/ask protocol.
+
+For each month, including absent months, the denominator is the number of
+Monday–Friday dates in the requested interval times bars per 24 hours. The
+numerator includes Sunday opens. This heuristic can exceed 100% and does not
+certify every trading session. The 90% minimum and five-calendar-day maximum
+gap (including edges) are screening choices for long research windows.
+Investigate failures against source timestamps and holidays before rerunning.
+Do not fill missing bars or silently shorten the experiment.
