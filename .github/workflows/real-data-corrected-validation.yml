@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - validation/closed-bars-2016-2023
     paths:
       - .github/workflows/real-data-corrected-validation.yml
 
@@ -186,7 +187,7 @@ jobs:
             --shrinkage-trades 50 \
             --confidence-z 1.645 \
             --minimum-threshold-objective-r 0 \
-            --portfolio \
+            --shadow-filter --portfolio \
             --max-concurrent-positions 3 \
             --max-same-symbol-positions 1 \
             --max-abs-currency-exposure 2 \
@@ -274,7 +275,10 @@ jobs:
                   })
 
           manifest = {
-              "schema_version": "real_corrected_validation.v1",
+              "schema_version": "real_corrected_validation.v2",
+              "csv_timestamp": "open",
+              "decision_clock": "close",
+              "shadow_comparison": "shadow_comparison.json",
               "research_only": True,
               "deployment_authorized": False,
               "git_sha": os.environ["GIT_SHA"],
@@ -308,6 +312,18 @@ jobs:
           target.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           print(f"manifest={target}")
           PY
+
+      - name: Summarize research results
+        working-directory: apps/forex-scanner/reports/real-corrected
+        run: |
+          {
+            echo '### Research only · six pairs'
+            echo '~~~'
+            head -n 38 portfolio_walk_forward.txt
+            head -n 11 threshold_selection.txt
+            cat shadow_comparison.json
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload corrected validation reports
         if: always()

@@ -33,6 +33,7 @@ from app.backtest.portfolio_walk_forward import (
     portfolio_report_to_text,
     write_portfolio_walk_forward_reports,
 )
+from app.backtest.shadow_filter import write_comparison
 from app.backtest.threshold_selection import ThresholdSelectionConfig
 from app.backtest.walk_forward import (
     WalkForwardConfig,
@@ -51,6 +52,8 @@ def main() -> None:
     parser = _build_parser()
     args = parser.parse_args()
 
+    if args.shadow_filter and not args.portfolio:
+        parser.error("--shadow-filter requires --portfolio")
     load_dotenv()
     _quiet_expected_provider_failures()
     settings = load_settings().model_copy(deep=True)
@@ -108,6 +111,7 @@ def main() -> None:
             end,
             walk_config,
             threshold_config,
+            retain_samples=args.shadow_filter,
         )
     else:
         threshold_result = run_conservative_walk_forward_parallel(
@@ -119,6 +123,7 @@ def main() -> None:
             end,
             walk_config,
             threshold_config,
+            retain_samples=args.shadow_filter,
             n_jobs=n_jobs,
         )
 
@@ -128,6 +133,8 @@ def main() -> None:
         constraints = _portfolio_constraints(args)
         portfolio_report = apply_portfolio_constraints(report, constraints)
         outputs = write_portfolio_walk_forward_reports(portfolio_report, output_dir)
+        if args.shadow_filter:
+            write_comparison(threshold_result.samples, constraints, output_dir)
         print(portfolio_report_to_text(portfolio_report))
     else:
         outputs = write_reports(report, output_dir)
@@ -149,6 +156,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Walk-forward backtest. Reporting only; no orders are sent."
     )
+    parser.add_argument("--shadow-filter", action="store_true", help="Benchmark a research-only ridge filter.")
     parser.add_argument("--provider", default="synthetic", choices=["synthetic", "auto", "mt5", "csv"])
     parser.add_argument("--watchlist", default=None, choices=watchlist_names())
     parser.add_argument("--symbols", nargs="+", default=None, help="Explicit symbols. Overrides --watchlist.")

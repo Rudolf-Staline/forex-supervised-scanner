@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Protocol
@@ -37,6 +37,10 @@ if TYPE_CHECKING:
     from app.config.settings import AppSettings
 
 
+FoldSample = tuple[datetime, list[TradeRecord], list[TradeRecord]]
+FoldEvaluation = tuple[FoldResult, ThresholdSelection, FoldSample | None]
+
+
 @dataclass(frozen=True)
 class ConservativeWalkForwardResult:
     """Ordinary walk-forward report plus threshold-selection diagnostics."""
@@ -44,6 +48,7 @@ class ConservativeWalkForwardResult:
     report: WalkForwardReport
     threshold_config: ThresholdSelectionConfig
     selections: list[ThresholdSelection]
+    samples: list[FoldSample] = field(default_factory=list, repr=False)
 
 
 class RunnerFactory(Protocol):
@@ -91,6 +96,8 @@ def run_conservative_walk_forward(
     end: datetime,
     walk_forward_config: WalkForwardConfig,
     threshold_config: ThresholdSelectionConfig,
+    *,
+    retain_samples: bool = False,
 ) -> ConservativeWalkForwardResult:
     """Run sequential walk-forward evaluation with conservative thresholds."""
 
@@ -102,6 +109,7 @@ def run_conservative_walk_forward(
             style,
             setup_filter,
             threshold_config,
+            retain_samples,
         )
         for window in generate_windows(start, end, walk_forward_config)
     ]
@@ -116,7 +124,8 @@ def run_conservative_walk_forward(
         end=end,
         folds=folds,
     )
-    return ConservativeWalkForwardResult(report, threshold_config, selections)
+    samples = [sample for _, _, sample in evaluated if sample is not None]
+    return ConservativeWalkForwardResult(report, threshold_config, selections, samples)
 
 
 def run_conservative_walk_forward_parallel(
@@ -130,6 +139,7 @@ def run_conservative_walk_forward_parallel(
     threshold_config: ThresholdSelectionConfig,
     *,
     n_jobs: int,
+    retain_samples: bool = False,
     runner_factory: RunnerFactory | None = None,
 ) -> ConservativeWalkForwardResult:
     """Run conservative walk-forward folds in parallel and reassemble deterministically."""
@@ -149,6 +159,7 @@ def run_conservative_walk_forward_parallel(
             setup_filter=setup_filter,
             threshold_config=threshold_config,
             runner_factory=runner_factory,
+            retain_samples=retain_samples,
         )
         for window in generate_windows(start, end, walk_forward_config)
     ]
@@ -166,7 +177,8 @@ def run_conservative_walk_forward_parallel(
         end=end,
         folds=folds,
     )
-    return ConservativeWalkForwardResult(report, threshold_config, selections)
+    samples = [sample for _, _, sample in evaluated if sample is not None]
+    return ConservativeWalkForwardResult(report, threshold_config, selections, samples)
 
 
 def threshold_result_to_dict(result: ConservativeWalkForwardResult) -> dict[str, object]:
@@ -253,7 +265,8 @@ def _evaluate_single_fold(
     style: TradingStyle,
     setup_filter: SetupFamily | Literal["all"],
     threshold_config: ThresholdSelectionConfig,
-) -> tuple[FoldResult, ThresholdSelection]:
+    retain_samples: bool,
+) -> FoldEvaluation:
     in_sample_end_exclusive = window.in_sample_end - timedelta(microseconds=1)
     in_sample_result = segment_runner(
         symbols,
@@ -269,12 +282,14 @@ def _evaluate_single_fold(
         window.out_of_sample_start,
         window.out_of_sample_end,
     )
-    return evaluate_fold_conservative(
+    fold, selection = evaluate_fold_conservative(
         window,
         in_sample_result.trades,
         oos_result.trades,
         threshold_config,
     )
+    sample = (window.out_of_sample_start, in_sample_result.trades, oos_result.trades) if retain_samples else None
+    return fold, selection, sample
 
 
 def _selection_to_dict(selection: ThresholdSelection) -> dict[str, object]:
@@ -355,9 +370,10 @@ class _FoldTask:
     setup_filter: SetupFamily | Literal["all"]
     threshold_config: ThresholdSelectionConfig
     runner_factory: RunnerFactory
+    retain_samples: bool
 
 
-def _fold_worker(task: _FoldTask) -> tuple[FoldResult, ThresholdSelection]:
+def _fold_worker(task: _FoldTask) -> FoldEvaluation:
     runner = task.runner_factory()
     return _evaluate_single_fold(
         runner,
@@ -366,4 +382,5 @@ def _fold_worker(task: _FoldTask) -> tuple[FoldResult, ThresholdSelection]:
         task.style,
         task.setup_filter,
         task.threshold_config,
+        task.retain_samples,
     )

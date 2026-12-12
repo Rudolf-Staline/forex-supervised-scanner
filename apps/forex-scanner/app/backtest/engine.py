@@ -27,7 +27,7 @@ from app.core.types import (
     TradingStyle,
 )
 from app.data.providers import MarketDataProvider
-from app.data.validation import window_for_bars
+from app.data.validation import assess_data_quality, window_for_bars
 from app.indicators.calculations import add_indicators
 from app.indicators.levels import find_key_levels
 from app.market_regime.regime import MarketRegimeDetector
@@ -84,6 +84,8 @@ class Backtester:
                 all_trades.extend(symbol_trades)
                 not_triggered += symbol_not_triggered
             except Exception as exc:
+                if getattr(self.provider, "name", None) == "csv":
+                    raise RuntimeError(f"CSV backtest failed for {symbol} ({start} to {end})") from exc
                 LOGGER.exception("backtest symbol failed", extra={"symbol": symbol, "style": style.value})
                 limitations.append(f"{symbol}: skipped because {exc}")
         if not_triggered:
@@ -166,15 +168,23 @@ class Backtester:
 
             scored = []
             spread = _latest_spread(entry_slice)
+            quality = None
             for setup in raw_setups:
                 risk_decision = self.risk_engine.plan(setup, style)
                 if risk_decision.plan is None:
                     continue
+                # Provider metadata describes the end of the entire segment.
+                # Recompute once per decision using only the visible bars.
+                if quality is None:
+                    quality = assess_data_quality(
+                        entry_slice, entry_tf, end=timestamp.to_pydatetime(),
+                        resampled=getattr(entry_slice.attrs.get("data_quality"), "resampled", False),
+                    )
                 score_result = self.scoring_engine.score_detailed(
                     setup,
                     risk_decision.plan,
                     spread,
-                    data_quality=entry_slice.attrs.get("data_quality"),
+                    data_quality=quality,
                     timestamp=timestamp.to_pydatetime() if hasattr(timestamp, "to_pydatetime") else timestamp,
                 )
                 if score_result.final_score >= self.scoring_engine.minimum_score(setup.family):
@@ -220,6 +230,12 @@ class Backtester:
         fallback_window = window_for_bars(timeframe, self.settings.provider.max_bars, end)
         request_start = min(start, fallback_window.start)
         raw = self.provider.get_ohlcv(symbol, timeframe, request_start, end)
+        # Dukascopy CSV timestamps denote opens. Use the same availability
+        # clock for all three frames, including future execution bars.
+        if raw.attrs.get("timestamp_kind") == "open":
+            raw = raw.copy(deep=False)
+            raw.index = raw.index + pd.Timedelta(minutes=TIMEFRAME_MINUTES[timeframe])
+            raw = raw.loc[:end]
         enriched = add_indicators(raw)
         enriched.attrs.update(raw.attrs)
         return enriched

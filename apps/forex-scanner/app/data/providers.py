@@ -406,7 +406,7 @@ class CsvHistoricalProvider(MarketDataProvider):
 
     Required CSV columns (header row, case-insensitive):
     ``timestamp, open, high, low, close, volume`` and optional ``spread``.
-    ``timestamp`` must be UTC-parseable (ISO-8601 like ``2026-01-02T08:00:00Z``
+    ``timestamp`` denotes bar open and must be UTC-parseable (ISO-8601 like ``2026-01-02T08:00:00Z``
     or epoch seconds). ``spread`` is in **price units** (e.g. ``0.00012`` for
     EUR/USD), consumed as the per-trade round-trip cost by the backtester.
 
@@ -493,6 +493,7 @@ class CsvHistoricalProvider(MarketDataProvider):
 
         cleaned = attach_data_quality(cleaned, timeframe=timeframe, end=end, duplicate_bars=duplicate_bars, resampled=False)
         cleaned.attrs["provider"] = self.name
+        cleaned.attrs["timestamp_kind"] = "open"
         cleaned.attrs["source_file"] = path
         cleaned.attrs["spread_available"] = bool(cleaned["spread"].notna().any())
         return cleaned

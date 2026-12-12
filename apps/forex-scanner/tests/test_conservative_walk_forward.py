@@ -199,3 +199,42 @@ def test_parallel_and_sequential_conservative_results_are_identical() -> None:
     )
 
     assert threshold_result_to_dict(sequential) == threshold_result_to_dict(parallel)
+
+
+def test_shadow_predictions_ignore_test_outcomes_and_late_labels():
+    from app.backtest.shadow_filter import predict
+
+    def row(net_r, when, score):
+        return _trade(net_r, score, moment=when).model_copy(
+            update=dict(technical_score=score, execution_score=60.0, context_score=70.0)
+        )
+
+    training = [row(1 if i % 2 else -1, BASE + timedelta(hours=i), 50 + 30 * (i % 2))
+                for i in range(100)]
+    test = [row(-1, END, 80), row(1, END, 50)]
+    estimates = predict(training, test, END)
+    assert estimates[0] > 0 > estimates[1]
+    changed = [trade.model_copy(update=dict(net_r=99, gross_r=100)) for trade in test]
+    late = row(-50, END - timedelta(hours=25), 80)
+    assert predict(training + [late], changed, END) == estimates
+    assert predict(training[1:] + [late], test, END) == [None, None]
+
+
+def test_shadow_rejection_cannot_be_reversed_by_overlapping_fold(tmp_path):
+    import json
+    from app.backtest.portfolio import PortfolioConstraints
+    from app.backtest.shadow_filter import write_comparison
+
+    def row(net_r, when):
+        return _trade(net_r, 70, moment=when).model_copy(
+            update=dict(technical_score=70, execution_score=60, context_score=70)
+        )
+
+    test = [row(1, END + timedelta(days=2))]
+    samples = [(END + timedelta(days=1), [row(1, BASE)] * 100, test),
+               (END, [row(-1, BASE)] * 100, test)]
+    write_comparison(samples, PortfolioConstraints(), tmp_path)
+    data = json.loads((tmp_path / "shadow_comparison.json").read_text())
+    assert data["ridge"]["candidates"] == 0
+    assert data["ridge"]["mean_r"] is None
+    assert data["unfiltered"]["accepted"] == 1

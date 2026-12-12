@@ -168,3 +168,30 @@ certify every trading session. The 90% minimum and five-calendar-day maximum
 gap (including edges) are screening choices for long research windows.
 Investigate failures against source timestamps and holidays before rerunning.
 Do not fill missing bars or silently shorten the experiment.
+
+## Closed bars and the shadow comparison
+
+Dukascopy CSV rows are labelled by opening time. The CSV backtest converts
+each series to its own close clock before evaluating signals or simulating exits.
+At 10:15 UTC the latest H1 bar opened at 09:00, the latest M15 bar at 10:00
+and the latest M5 bar at 10:10. A subsequent M5 bar first becomes available at
+10:20. Data-quality scoring uses the visible entry window. A missing CSV pair
+aborts the research run. Older reports using an open clock are not comparable.
+
+Add `--portfolio --shadow-filter` to the walk-forward command to write
+`shadow_predictions.csv` and `shadow_comparison.json`. The ordinary threshold
+selector is unchanged. The separate challenger fits ridge regression to net R
+of simulated fills, using technical, execution, context and pattern scores.
+The fit uses only trades closed strictly more than 24 hours before the test
+window, with at least 100 eligible rows. Training-only standardization, an
+unpenalized intercept, a fixed L2 penalty of 100 and a positive prediction
+cutoff are exploratory choices. No model is saved or used by the live scanner.
+
+Compare all simulated fills with those retained by the challenger. Deduplicate
+by pair and signal time before applying the filter, keeping the earliest fold.
+Allocate both arms separately under identical portfolio limits. Prediction
+rows precede allocation. A rejected trade can still have blocked subsequent
+setups in the original simulation. This is a conditional selection experiment,
+not a replay of a new execution policy. Check coverage alongside total net R,
+mean R and drawdown. A zero-fill arm has undefined mean R. Do not interpret
+the comparison as an independent holdout or a profitability guarantee.

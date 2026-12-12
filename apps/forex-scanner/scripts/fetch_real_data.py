@@ -174,7 +174,9 @@ def fetch_dukascopy_bidask(symbol: str, timeframe: Timeframe, start: datetime, e
     ask = dukascopy_python.fetch(instrument, interval, dukascopy_python.OFFER_SIDE_ASK, start, end)
     if bid is None or bid.empty or ask is None or ask.empty:
         raise SystemExit(f"Dukascopy returned no data for {symbol} {timeframe.value} in range")
-    return combine_bid_ask(bid, ask)
+    # The upstream client can include a bar opening exactly at end.
+    frame = combine_bid_ask(bid, ask)
+    return frame.loc[(frame.index >= _as_utc(start)) & (frame.index < _as_utc(end))]
 
 
 # --------------------------------------------------------------------------- #
