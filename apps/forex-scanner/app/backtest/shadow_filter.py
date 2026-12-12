@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from app.backtest.portfolio import PortfolioConstraints, simulate_portfolio
+from app.backtest.portfolio import PortfolioConstraints, normalized_symbol, simulate_portfolio
 from app.core.types import TradeRecord
 
 FEATURES = ("technical_score", "execution_score", "context_score", "pattern_score")
@@ -72,6 +72,12 @@ def write_comparison(samples: list[tuple[datetime, list[TradeRecord], list[Trade
     for name, trades in (("unfiltered", baseline), ("ridge", kept)):
         result = simulate_portfolio(trades, constraints)
         accepted = result.accepted_trades
+        with (output / f"shadow_{name}_fills.csv").open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["pair", "signal_time", "exit_time", "net_r"])
+            ordered = sorted(accepted, key=lambda t: (t.exit_time, normalized_symbol(t.symbol), t.entry_time))
+            for trade in ordered:
+                writer.writerow([trade.symbol, trade.entry_time.isoformat(), trade.exit_time.isoformat(), trade.net_r])
         summary[name] = {
             "candidates": len(trades), "accepted": len(accepted),
             "net_r": round(sum(t.net_r for t in accepted), 6),

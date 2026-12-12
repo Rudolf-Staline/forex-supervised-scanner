@@ -43,7 +43,8 @@ def calculate_metrics(trades: list[TradeRecord], *, trades_per_year: float = DEF
     losses = returns[returns < 0.0]
     gross_win = float(wins.sum()) if wins.size else 0.0
     gross_loss = float(abs(losses.sum())) if losses.size else 0.0
-    equity = np.cumsum(returns)
+    # A loss on the first trade draws down from starting equity.
+    equity = np.r_[0.0, np.cumsum(returns)]
     peak = np.maximum.accumulate(equity)
     drawdown = peak - equity
     max_drawdown = round(float(drawdown.max()) if drawdown.size else 0.0, 4)

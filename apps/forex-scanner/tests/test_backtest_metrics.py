@@ -86,3 +86,9 @@ def test_setup_report_groups_metrics_by_setup_subtype() -> None:
     assert ema.best_symbol == "EUR/USD"
     assert ema.worst_symbol == "GBP/USD"
     assert by_setup["momentum_breakout"].profit_factor == 2.0
+
+
+def test_drawdown_includes_initial_equity() -> None:
+    assert calculate_metrics([_trade(-1.0)]).max_drawdown_r == 1.0
+    assert calculate_metrics([_trade(x) for x in (-1.0, 0.2, -1.0)]).max_drawdown_r == 1.8
+    assert calculate_metrics([_trade(x) for x in (0.3, 0.4)]).max_drawdown_r == 0.0

@@ -1,0 +1,207 @@
+{
+  "config": {
+    "in_sample_days": 45,
+    "min_in_sample_trades": 50,
+    "out_of_sample_days": 21,
+    "score_grid": [
+      0.0,
+      50.0,
+      55.0,
+      60.0,
+      65.0,
+      70.0,
+      75.0
+    ],
+    "step_days": 14
+  },
+  "end": "2016-03-07T00:00:00+00:00",
+  "fold_count": 1,
+  "folds": [
+    {
+      "fold_index": 0,
+      "in_sample_end": "2016-02-15T00:00:00+00:00",
+      "in_sample_expectancy": 0.0,
+      "in_sample_start": "2016-01-01T00:00:00+00:00",
+      "in_sample_trades": 0,
+      "out_of_sample_end": "2016-03-07T00:00:00+00:00",
+      "out_of_sample_metrics": {
+        "annualization_trades_per_year": 252.0,
+        "average_loss": 0.0,
+        "average_win": 0.0,
+        "expectancy": 0.0,
+        "expectancy_ci_high": 0.0,
+        "expectancy_ci_low": 0.0,
+        "max_drawdown": 0.0,
+        "max_drawdown_r": 0.0,
+        "median_r": 0.0,
+        "number_of_trades": 0,
+        "profit_factor": 0.0,
+        "r_percentile_10": 0.0,
+        "r_percentile_25": 0.0,
+        "r_percentile_75": 0.0,
+        "r_percentile_90": 0.0,
+        "sharpe_annualized": 0.0,
+        "sharpe_like": 0.0,
+        "sharpe_per_trade": 0.0,
+        "win_rate": 0.0
+      },
+      "out_of_sample_start": "2016-02-15T00:00:00+00:00",
+      "out_of_sample_trades": 0,
+      "selected_min_score": 101.0
+    }
+  ],
+  "out_of_sample": {
+    "aggregation": "deduplicated_by_symbol_entry_time_first_fold_wins",
+    "duplicates_removed": 0,
+    "equity_curve": [
+      [
+        "2016-01-01T00:00:00+00:00",
+        0.0
+      ]
+    ],
+    "metrics": {
+      "annualization_trades_per_year": 252.0,
+      "average_loss": 0.0,
+      "average_win": 0.0,
+      "expectancy": 0.0,
+      "expectancy_ci_high": 0.0,
+      "expectancy_ci_low": 0.0,
+      "max_drawdown": 0.0,
+      "max_drawdown_r": 0.0,
+      "median_r": 0.0,
+      "number_of_trades": 0,
+      "profit_factor": 0.0,
+      "r_percentile_10": 0.0,
+      "r_percentile_25": 0.0,
+      "r_percentile_75": 0.0,
+      "r_percentile_90": 0.0,
+      "sharpe_annualized": 0.0,
+      "sharpe_like": 0.0,
+      "sharpe_per_trade": 0.0,
+      "win_rate": 0.0
+    },
+    "raw_fold_trade_records": 0,
+    "total_trades": 0
+  },
+  "setup_filter": "all",
+  "start": "2016-01-01T00:00:00+00:00",
+  "style": "day_trading",
+  "symbols": [
+    "EUR/USD",
+    "GBP/USD",
+    "USD/JPY",
+    "USD/CHF",
+    "AUD/USD",
+    "USD/CAD"
+  ],
+  "threshold_selection": {
+    "abstained_folds": 1,
+    "config": {
+      "abstain_threshold": 101.0,
+      "allow_abstention": true,
+      "confidence_z": 1.645,
+      "min_trades": 50,
+      "minimum_objective_r": 0.0,
+      "objective": "conservative_lcb",
+      "score_grid": [
+        0.0,
+        50.0,
+        55.0,
+        60.0,
+        65.0,
+        70.0,
+        75.0
+      ],
+      "shrinkage_trades": 50.0
+    },
+    "fallback_folds": 0,
+    "folds": [
+      {
+        "candidates": [
+          {
+            "lower_confidence_bound_r": -0.16266574,
+            "objective_r": -0.16266574,
+            "raw_expectancy_r": -0.09713473,
+            "shrinkage_weight": 0.91666667,
+            "shrunk_expectancy_r": -0.08904017,
+            "standard_deviation_r": 1.04964909,
+            "standard_error_r": 0.04475719,
+            "threshold": 0.0,
+            "trades": 550
+          },
+          {
+            "lower_confidence_bound_r": -0.16266574,
+            "objective_r": -0.16266574,
+            "raw_expectancy_r": -0.09713473,
+            "shrinkage_weight": 0.91666667,
+            "shrunk_expectancy_r": -0.08904017,
+            "standard_deviation_r": 1.04964909,
+            "standard_error_r": 0.04475719,
+            "threshold": 50.0,
+            "trades": 550
+          },
+          {
+            "lower_confidence_bound_r": -0.1622901,
+            "objective_r": -0.1622901,
+            "raw_expectancy_r": -0.09496965,
+            "shrinkage_weight": 0.91134752,
+            "shrunk_expectancy_r": -0.08655035,
+            "standard_deviation_r": 1.04385343,
+            "standard_error_r": 0.0460424,
+            "threshold": 55.0,
+            "trades": 514
+          },
+          {
+            "lower_confidence_bound_r": -0.16700689,
+            "objective_r": -0.16700689,
+            "raw_expectancy_r": -0.09565303,
+            "shrinkage_weight": 0.8989899,
+            "shrunk_expectancy_r": -0.08599111,
+            "standard_deviation_r": 1.03892384,
+            "standard_error_r": 0.04924971,
+            "threshold": 60.0,
+            "trades": 445
+          },
+          {
+            "lower_confidence_bound_r": -0.15128701,
+            "objective_r": -0.15128701,
+            "raw_expectancy_r": -0.06266095,
+            "shrinkage_weight": 0.8630137,
+            "shrunk_expectancy_r": -0.05407726,
+            "standard_deviation_r": 1.04881577,
+            "standard_error_r": 0.05909407,
+            "threshold": 65.0,
+            "trades": 315
+          },
+          {
+            "lower_confidence_bound_r": -0.1739986,
+            "objective_r": -0.1739986,
+            "raw_expectancy_r": -0.04851325,
+            "shrinkage_weight": 0.75124378,
+            "shrunk_expectancy_r": -0.03644527,
+            "standard_deviation_r": 1.02752798,
+            "standard_error_r": 0.08361904,
+            "threshold": 70.0,
+            "trades": 151
+          }
+        ],
+        "fold_index": 0,
+        "reason": "best conservative_lcb objective -0.151287R is not above the required 0.000000R",
+        "selected_candidate": {
+          "lower_confidence_bound_r": -0.15128701,
+          "objective_r": -0.15128701,
+          "raw_expectancy_r": -0.06266095,
+          "shrinkage_weight": 0.8630137,
+          "shrunk_expectancy_r": -0.05407726,
+          "standard_deviation_r": 1.04881577,
+          "standard_error_r": 0.05909407,
+          "threshold": 65.0,
+          "trades": 315
+        },
+        "selected_threshold": 101.0,
+        "status": "abstain"
+      }
+    ],
+    "selected_folds": 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "research_only": true,
+  "training_target": "simulated_net_r",
+  "features": [
+    "technical_score",
+    "execution_score",
+    "context_score",
+    "pattern_score"
+  ],
+  "alpha": 100.0,
+  "min_train": 100,
+  "embargo_hours": 24.0,
+  "folds": 1,
+  "unscored": 0,
+  "unfiltered": {
+    "candidates": 392,
+    "accepted": 173,
+    "net_r": -1.7052,
+    "mean_r": -0.0099,
+    "max_drawdown_r": 16.2008
+  },
+  "ridge": {
+    "candidates": 15,
+    "accepted": 15,
+    "net_r": -5.5304,
+    "mean_r": -0.3687,
+    "max_drawdown_r": 5.5304
+  }
+}

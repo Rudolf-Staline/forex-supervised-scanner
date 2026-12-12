@@ -1,0 +1,200 @@
+[
+  {
+    "file": "AUDUSD_H1.csv",
+    "rows": 1082,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:00:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "6708e05a7c77b363a4a88836894f777e8d15b71ff8c8ec5b2310420b5e84a05f"
+  },
+  {
+    "file": "AUDUSD_M15.csv",
+    "rows": 4328,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:45:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "1e0aaec8ba917462d16538f68da318d73c616b842e0b64f4d616a4c2392dc20d"
+  },
+  {
+    "file": "AUDUSD_M5.csv",
+    "rows": 12984,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:55:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "a73dfe16488b5ebfea5422bd931a09273fafe25b6c9e8381db6bc4faf1c06760"
+  },
+  {
+    "file": "EURUSD_H1.csv",
+    "rows": 1082,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:00:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "9b69470f617403f551766cb6706a45ddfe194fc49f13be8286e4904ee3a42e10"
+  },
+  {
+    "file": "EURUSD_M15.csv",
+    "rows": 4328,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:45:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "9c49792828a9f2f289db8f7f43c7e98c8c0a9e6c15d87a010e0426dd599c831d"
+  },
+  {
+    "file": "EURUSD_M5.csv",
+    "rows": 12984,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:55:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "552f88e263e10e7c15e98b7ebaddb6a3bef2cb2bff8470ab5bece4c796f5482d"
+  },
+  {
+    "file": "GBPUSD_H1.csv",
+    "rows": 1082,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:00:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "c3bdb82095ec517b08f5f6bd4eb6a466b38a49d8e79b5639ced0404936563396"
+  },
+  {
+    "file": "GBPUSD_M15.csv",
+    "rows": 4328,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:45:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "fddfbcfb9f342a8218dbd8e9541b0455ccef7d3d79f811e76593143e6a07d64a"
+  },
+  {
+    "file": "GBPUSD_M5.csv",
+    "rows": 12984,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:55:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "df5e4b17c1261a21a28a45b1ae7fb261d4038b81dc20003e5f985ae923d8dcc4"
+  },
+  {
+    "file": "USDCAD_H1.csv",
+    "rows": 1082,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:00:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "6aa8e9be42df58bfc74a9f08f44829dd2f6d76065a54a0b9f3cf9db82e2c98ab"
+  },
+  {
+    "file": "USDCAD_M15.csv",
+    "rows": 4328,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:45:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "e6e429dab9b43be4cdfb8db3a18286523b5ba8677bb620b43e52a3d4908b6322"
+  },
+  {
+    "file": "USDCAD_M5.csv",
+    "rows": 12984,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:55:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "0562d4535a323215a300e57c38c7ef1fec680578ef605de979548f67199a3408"
+  },
+  {
+    "file": "USDCHF_H1.csv",
+    "rows": 1082,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:00:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "016ebfb484d7aaba0fd9efc613347ae59ab854c89baccc4c449afacf4940e030"
+  },
+  {
+    "file": "USDCHF_M15.csv",
+    "rows": 4328,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:45:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "0605340dd3f6e4e8f13fafbeaf6d2ff2a2ef11512f1c1b8322c04263e87378df"
+  },
+  {
+    "file": "USDCHF_M5.csv",
+    "rows": 12984,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:55:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "0b03624233f56720af8056972766837aa7670150d07de1c28011e063808bdae6"
+  },
+  {
+    "file": "USDJPY_H1.csv",
+    "rows": 1082,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:00:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "2b3f7d344203d9b35b31a763621ebb42de8977fd59d0f479f8815a339b8db8f7"
+  },
+  {
+    "file": "USDJPY_M15.csv",
+    "rows": 4328,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:45:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "71ba46cd3bf4204e563471378fb624dbef1d0d46c3bc38dac06ded9bec2c9aa7"
+  },
+  {
+    "file": "USDJPY_M5.csv",
+    "rows": 12984,
+    "first_timestamp": "2016-01-03T22:00:00Z",
+    "last_timestamp": "2016-03-06T23:55:00Z",
+    "worst_month": "2016-01",
+    "min_weekday_ratio": 0.9563492063492064,
+    "max_gap_minutes": 4200,
+    "zero_spread_rows": 0,
+    "sha256": "85f8a5ed945f83e0403d26db0fe6c10fad9867353b51e91fd3696e872c864338"
+  }
+]
